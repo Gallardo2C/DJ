@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Seat Availability</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+        table {
+            border-collapse: collapse;
+            margin: 20px auto;
+        }
+        th, td {
+            width: 36px;
+            height: 36px;
+            text-align: center;
+            border: 1px solid #ccc;
+            font-size: 12px;
+            transition: background 0.2s;
+        }
+        th {
+            background: #f0f0f0;
+        }
+        td.available {
+            background-color: #7CFC98;
+            cursor: pointer;
+        }
+        td.reserved {
+            background-color: #B0B0B0;
+            color: #555;
+            cursor: not-allowed;
+        }
+        td.available:hover {
+            background-color: #5EDC82;
+        }
+        .legend {
+            width: 300px;
+            margin: 15px auto;
+            display: flex;
+            justify-content: space-around;
+            font-size: 14px;
+        }
+        .box {
+            width: 15px;
+            height: 15px;
+            display: inline-block;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<h2 style="text-align:center;">Seat Map (Venue {{ request.view_args['venue_id'] }})</h2>
+
+<div class="legend">
+    <div><span class="box" style="background:#7CFC98;"></span> Available</div>
+    <div><span class="box" style="background:#B0B0B0;"></span> Reserved</div>
+</div>
+
+<table>
+    <tr>
+        <th></th>
+        {% for i in range(1, 18) %}
+            <th>{{ i }}</th>
+        {% endfor %}
+    </tr>
+
+    {% for row_letter in 'ABCDEFGH' %}
+    <tr>
+        <th>{{ row_letter }}</th>
+        {% for col in range(1, 18) %}
+            {% set seat = seat_map[row_letter]|selectattr("x_row", "equalto", col)|first %}
+            {% if seat %}
+                <td class="{{ seat.status }}">{{ row_letter }}{{ col }}</td>
+            {% else %}
+                <td></td>
+            {% endif %}
+        {% endfor %}
+    </tr>
+    {% endfor %}
+</table>
+
+</body>
+</html>
